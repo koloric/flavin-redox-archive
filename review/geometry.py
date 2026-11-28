@@ -3,7 +3,7 @@ import pandas as pd
 from scipy import stats
 
 from .paths import IDEAL_BEND, corpus, deposited_bend
-from .rules import names_other_reducible
+from .rules import N5_ADDUCTS, names_other_reducible
 from .stats import bootstrap_mean_diff
 
 
@@ -64,6 +64,22 @@ def restraint_check():
                 iqr_lo=float(lo), iqr_hi=float(hi),
                 min=float(sub.bend.min()), max=float(sub.bend.max()),
                 corpus_min=float(whole.bend.min()), corpus_max=float(whole.bend.max()))
+
+
+def n5_adducts():
+    """Text B in S1 Text: the covalent N5 adducts among the reduced-identifier entries."""
+    d = _labelled()
+    sub = d[(d.state_union == "reduced") & (d.label_source == "identifier")]
+    sub = sub.assign(pid=sub.pid.str.upper())
+    adducts = sub[sub.pid.isin(N5_ADDUCTS)]
+    families = corpus().assign(pid=lambda x: x.pdb_id.str.upper()).set_index("pid")
+    families = families.cluster30
+    return dict(n=len(sub), n_adducts=len(adducts),
+                most_bent_entry=sub.loc[sub.bend.idxmax(), "pid"],
+                most_bent_adduct=float(adducts.bend.max()),
+                median_all=float(sub.bend.median()),
+                median_without_adducts=float(sub[~sub.pid.isin(N5_ADDUCTS)].bend.median()),
+                adduct_families=int(families.reindex(adducts.pid).nunique()))
 
 
 def agnostic_identifier_bend(threshold=10.0, cut=2.0):

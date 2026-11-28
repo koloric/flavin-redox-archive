@@ -52,11 +52,12 @@ def section_annotation():
 
 def section_geometry():
     """Whether deposited coordinates can stand in for the missing label."""
-    _rule("Deposited geometry  (Table 3, Results 5)")
+    _rule("Deposited geometry  (Table 3, Results 5, Text B in S1 Text)")
     _show("bend_by_label_source()", R.bend_by_label_source())
     _show("naive_state_contrast()", R.naive_state_contrast())
     _show("title_group_contrast()", R.title_group_contrast())
     _show("restraint_check()", R.restraint_check())
+    _show("n5_adducts()", R.n5_adducts())
     _show("resolution_strata()", R.resolution_strata())
     _show("agnostic_identifier_bend()", R.agnostic_identifier_bend())
 

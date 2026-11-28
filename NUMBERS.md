@@ -1,6 +1,6 @@
 # Claim-by-claim status
 
-`python reproduce.py` checks 210 scalar claims. All 210 reproduce. This file records what each one
+`python reproduce.py` checks 215 scalar claims. All 215 reproduce. This file records what each one
 is, where its input came from, and the five places where the recomputed number needs a sentence
 of explanation rather than a straight tick.
 
@@ -117,7 +117,7 @@ alongside the corpus rather than relying on them being re-derivable.
 
 ---
 
-## The 210 checked claims
+## The 215 checked claims
 
 Each row names the location in the revised manuscript (v3, after Table 3 moved to S1 Text, so the old
 Tables 4 and 5 are now 3 and 4), the claim, and the function that recomputes it.
@@ -132,6 +132,7 @@ Run `python reproduce.py` for the live comparison.
 | C18–C19 | Results 4 | deposition year against annotation | ρ = +0.015, p = 0.27 | `deposition_year_trend()` |
 | C20–C22 | Table A in S1 Text | unannotated share under alternative word lists | 89.59 / 89.29 / 83.70% | `wording_sensitivity()` |
 | C23 | Text A in S1 Text | entries added by three further text fields | 18 | `extra_text_fields()` |
+| TB1–TB5 | Text B in S1 Text | the covalent N5 adducts among the reduced-identifier entries | 4 of 160; 3ITG at 31.09°; median 13.29° without them; one 30% family | `n5_adducts()` |
 | C24–C27 | Table 3 | median bend by state and label source | 4.02 / 5.41 / 13.50 / 3.63° | `bend_by_label_source()` |
 | C28–C29 | Results 5 | structures measured; the naive contrast | 448; p = 3.6 × 10⁻¹¹ | `naive_state_contrast()` |
 | C30–C33 | Results 5 | the contrast that isolates chemistry | +1.14° [−0.20, 2.52], p = 0.66 | `title_group_contrast()` |

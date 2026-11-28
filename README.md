@@ -29,7 +29,7 @@ cost us a full campaign the first time.
 
 ```bash
 pip install -r requirements.txt
-python reproduce.py                # check all 210 numeric claims against the manuscript
+python reproduce.py                # check all 215 numeric claims against the manuscript
 ```
 
 That prints one line per claim — the published value, the recomputed value, and whether they
@@ -175,11 +175,11 @@ made: `../PREREGISTRATION_window_auc.md`.
 
 ## Verified before shipping
 
-- All 210 scalar claims reproduce (`python reproduce.py`), offline.
+- All 215 scalar claims reproduce (`python reproduce.py`), offline.
 - All shipped inputs match `SHA256SUMS`, which also covers the 312 deposited coordinate files
   so a fresh download can be verified against ours byte for byte. Those 312 are not shipped:
   they are unmodified RCSB entries, `python data/fetch.py bend` fetches them, and the check
-  gives 90/90 without them.
+  passes without them.
 - The ring-bend code in `review/bend.py` reproduces the 448 bundled measurements to 0.0°, measured
   independently from the deposited PDB files.
 - Both figures rebuild to the same content as the revised manuscript, and the manuscript embeds

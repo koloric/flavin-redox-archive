@@ -16,6 +16,11 @@ TITLE_PATTERNS = {"reduced": r"\breduced\b",
 HYDROQUINONE = {"1AKU": True, "1C7E": True, "2GR1": True, "2YVF": True, "7MMQ": True,
                 "7NMP": False, "8R2U": False}
 
+# Measured entries whose LINK records bond another molecule to flavin N5. All four are filed under
+# the reduced identifier. `python data/fetch.py bend` repeats the search over the downloaded
+# structures and compares the result with this list.
+N5_ADDUCTS = ("3ITG", "6UFP", "9C8A", "9C8B")
+
 WORD_LISTS = {
     "narrowest: reduced and oxidised only": [r"\breduced\b", r"\boxidi[sz]ed\b"],
     "published choice": [r"\breduced\b", r"\boxidi[sz]ed\b", r"\bsemi-?quinone\b"],

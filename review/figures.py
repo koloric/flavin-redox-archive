@@ -112,7 +112,7 @@ def _fig1_structures():
         else:
             amap = list(zip(ref.GetSubstructMatch(core), m.GetSubstructMatch(core)))
             rdDepictor.GenerateDepictionMatching2DStructure(m, ref, atomMap=amap)
-        d, o = _drawer(rdMolDraw2D, (36, 40))
+        d, o = _drawer(rdMolDraw2D, (46, 46))
         o.highlightRadius = 0.32
         d.DrawMolecule(m, highlightAtoms=marked,
                        highlightAtomColors={i: (0.88, 0.42, 0.14, 0.35) for i in marked},
@@ -133,11 +133,14 @@ def fig1():
     both = cov["by_both"]
 
     with plt.rc_context(RC):
-        W, H = 6.0, 5.25
+        # panel B is B_H inches tall; the 8 pt legend and note below the tiles need the extra room
+        B_H = 2.80
+        dy = B_H - 2.62
+        W, H = 6.0, 5.25 + dy
         fig = plt.figure(figsize=(W, H))
 
         # panel A
-        ax = fig.add_axes([1.30 / W, 3.02 / H, 4.45 / W, 1.62 / H])
+        ax = fig.add_axes([1.30 / W, (3.02 + dy) / H, 4.45 / W, 1.62 / H])
         bar_h, rows = 0.58, [2.0, 0.9, 0.0]
         x = 0.0
         for k, colour, hatch in [(id_only, C_ID, None), (both, C_TITLE, "////"),
@@ -166,35 +169,35 @@ def fig1():
         ax.plot([xb, xb], [rows[2] - 0.3, rows[1] + 0.3], color="black", lw=0.6, transform=tr,
                 clip_on=False)
         ax.text(xb - 0.05, (rows[1] + rows[2]) / 2, "Grouped by\nprotein family", rotation=90,
-                transform=tr, ha="center", va="center", fontsize=7.5)
+                transform=tr, ha="center", va="center", fontsize=8)
         ax.legend(handles=[
             Patch(color=C_ID, label="identifier only"),
             Patch(facecolor=C_TITLE, edgecolor=C_ID, hatch="////", linewidth=0, label="both"),
             Patch(color=C_TITLE, label="title only"),
             Patch(color=C_CLU, label="family with ≥1 annotated entry")],
-            loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, frameon=False, fontsize=7,
+            loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, frameon=False, fontsize=8,
             handlelength=1.4, columnspacing=1.0, handletextpad=0.5)
-        fig.text(0.08 / W, 5.05 / H, "A", fontsize=11, fontweight="bold", va="top")
+        fig.text(0.08 / W, (5.05 + dy) / H, "A", fontsize=11, fontweight="bold", va="top")
 
         # panel B
-        axb = fig.add_axes([0, 0, 1, 2.62 / H])
+        axb = fig.add_axes([0, 0, 1, B_H / H])
         axb.set_xlim(0, W)
-        axb.set_ylim(0, 2.62)
+        axb.set_ylim(0, B_H)
         axb.set_aspect("equal")
         axb.axis("off")
-        fig.text(0.08 / W, 2.62 / H, "B", fontsize=11, fontweight="bold", va="top")
+        fig.text(0.08 / W, B_H / H, "B", fontsize=11, fontweight="bold", va="top")
         images = _fig1_structures()
         columns = [("ox", "Oxidized"), ("sq", "Semiquinone"), ("red", "Reduced (hydroquinone)")]
         centres = [2.05, 3.62, 5.19]
-        img_w, tile_w, tile_h = 1.38, 1.32, 0.33
-        y_fmn, y_fad = 0.98, 0.55
+        img_w, tile_w, tile_h = 1.38, 1.44, 0.33
+        y_fmn, y_fad = 0.98 + dy, 0.55 + dy
         tiles = {("fmn", "ox"): "FMN", ("fad", "ox"): "FAD", ("fmn", "sq"): "JGC",
                  ("fad", "sq"): None, ("fmn", "red"): "FNR", ("fad", "red"): "FDA"}
         for (key, title), c in zip(columns, centres):
-            axb.text(c, 2.47, title, ha="center", va="center", fontsize=8.5, fontweight="bold")
+            axb.text(c, 2.47 + dy, title, ha="center", va="center", fontsize=8.5, fontweight="bold")
             im = images[key]
             h = img_w * im.height / im.width
-            axb.imshow(im, extent=(c - img_w / 2, c + img_w / 2, 1.42, 1.42 + h), zorder=2)
+            axb.imshow(im, extent=(c - img_w / 2, c + img_w / 2, 1.42 + dy, 1.42 + dy + h), zorder=2)
             for row, y in (("fmn", y_fmn), ("fad", y_fad)):
                 code, x0 = tiles[(row, key)], c - tile_w / 2
                 if code is None:
@@ -213,19 +216,19 @@ def fig1():
                 axb.text(x0 + 0.1, y + tile_h / 2, code, ha="left", va="center", color=ink,
                          fontsize=8.5, fontweight="bold")
                 axb.text(x0 + tile_w - 0.1, y + tile_h / 2, f"{counts[code]['entries']:,} entries",
-                         ha="right", va="center", color=ink, fontsize=7.5)
+                         ha="right", va="center", color=ink, fontsize=8)
         axb.text(1.2, y_fmn + tile_h / 2, "FMN\n(mononucleotide)", ha="right", va="center",
-                 fontsize=7.5)
+                 fontsize=8)
         axb.text(1.2, y_fad + tile_h / 2, "FAD\n(dinucleotide)", ha="right", va="center",
-                 fontsize=7.5)
+                 fontsize=8)
         axb.legend(handles=[Patch(color=C_ID, label="code fixes the redox state"),
                             Patch(color=C_AGN, label="code used whatever the state")],
-                   loc="lower left", bbox_to_anchor=(1.33 / W, 0.13 / 2.62), ncol=2,
-                   frameon=False, fontsize=7, handlelength=1.4, columnspacing=1.2,
+                   loc="lower left", bbox_to_anchor=(1.26 / W, 0.34 / B_H), ncol=2,
+                   frameon=False, fontsize=8, handlelength=1.4, columnspacing=1.2,
                    handletextpad=0.5)
-        axb.text(1.42, 0.05, "R = ribityl phosphate (FMN) or ribityl-ADP (FAD);  "
-                 "shaded: atoms that differ between states", fontsize=6.5, color="#444",
-                 va="bottom")
+        axb.text(1.36, 0.04, "R = ribityl phosphate (FMN) or ribityl-ADP (FAD)\n"
+                 "shaded: atoms that differ between states", fontsize=8, color="#444",
+                 va="bottom", linespacing=1.25)
         return _save(fig, "Fig1")
 
 
@@ -260,7 +263,7 @@ def _fig2_structure(key, ref=None):
             if i in ring and j in ring:
                 bonds.append(b.GetIdx())
                 bond_colours[b.GetIdx()] = matplotlib.colors.to_rgba(colour, 0.30)
-    d, o = _drawer(rdMolDraw2D, (38, 42))
+    d, o = _drawer(rdMolDraw2D, (44, 44))
     o.fillHighlights = True
     d.DrawMolecule(m, highlightAtoms=list(colours), highlightAtomColors=colours,
                    highlightBonds=bonds, highlightBondColors=bond_colours)
@@ -276,7 +279,7 @@ def _edge_on(ax, x0, y0, theta, half_length=0.66):
     ax.plot([x0, x0 + L * np.cos(h)], [y0, y0 - L * np.sin(h)], color=C_PYR, lw=4.5,
             solid_capstyle="round")
     ax.plot([x0], [y0], "o", color="white", ms=3.2, mec="#333", mew=0.6, zorder=5)
-    ax.text(x0, y0 + 0.09, "N5–N10", ha="center", va="bottom", fontsize=6, color="#333")
+    ax.text(x0, y0 + 0.09, "N5–N10", ha="center", va="bottom", fontsize=8, color="#333")
     if theta > 0:
         ax.plot([x0, x0 + L * np.cos(h)], [y0, y0 + L * np.sin(h)], color="#555", lw=0.6,
                 ls=(0, (2, 2)))
@@ -308,7 +311,7 @@ def fig2():
                     fontsize=8.5)
             ax.set_aspect("equal")
             _edge_on(ax, 0.775, 0.72, theta)
-            ax.text(0.775, 0.28, label, ha="center", va="center", fontsize=7.5)
+            ax.text(0.775, 0.28, label, ha="center", va="center", fontsize=8)
             return m
 
         ref = side_column(0.05, "ox", "Oxidized (FAD)", 0, "planar, θ ≈ 0°")
@@ -339,7 +342,7 @@ def fig2():
                 ax.set_ylabel("Predicted ring bend θ (°)")
             else:
                 ax.set_yticklabels([])
-                ax.text(1.27, IDEAL_BEND, "FDA\nreference", fontsize=6.5, va="center",
+                ax.text(1.27, IDEAL_BEND, "FDA\nreference", fontsize=8, va="center",
                         color="#555")
         fig.text(1.85 / W, (top_y + top_h) / H, "A", fontsize=11, fontweight="bold", va="top")
 
@@ -360,7 +363,7 @@ def fig2():
                 ax.plot([x - 0.18, x + 0.18], [q1] * 2, color="black", lw=0.7)
                 ax.plot([x - 0.18, x + 0.18], [q3] * 2, color="black", lw=0.7)
                 ax.plot([x, x], [q1, q3], color="black", lw=0.7)
-                ax.text(x, -0.6, f"{state}\nn = {len(v)}", ha="center", va="top", fontsize=7)
+                ax.text(x, -0.6, f"{state}\nn = {len(v)}", ha="center", va="top", fontsize=8)
             ax.text(b * 3 + 0.5, 16.6, label, ha="center", va="bottom", fontsize=8,
                     fontweight="bold")
         ax.set_xlim(-0.7, 4.7)
@@ -369,5 +372,5 @@ def fig2():
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_ylabel("Predicted ring bend θ (°)")
         ax.text(2.0, -2.9, "Redox state recorded for the entry", ha="center", va="top",
-                fontsize=7.5)
+                fontsize=8)
         return _save(fig, "Fig2")

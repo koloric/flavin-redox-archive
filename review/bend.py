@@ -56,6 +56,21 @@ def flavin_copies(path):
     return copies
 
 
+def n5_link_partners(path):
+    """Residues that a LINK record of a deposited structure bonds to flavin N5."""
+    partners = set()
+    with open(path) as fh:
+        for line in fh:
+            if not line.startswith("LINK"):
+                continue
+            ends = [(line[12:16].strip(), line[17:20].strip()),
+                    (line[42:46].strip(), line[47:50].strip())]
+            for (atom, residue), (_, other) in (ends, ends[::-1]):
+                if residue in FLAVIN_RESIDUES and atom == "N5":
+                    partners.add(other)
+    return sorted(partners)
+
+
 def bend_from_pdb(path):
     """Median ring bend over the flavin copies in one deposited structure, or None."""
     angles = [b for atoms in flavin_copies(path).values()

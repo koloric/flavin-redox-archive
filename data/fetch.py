@@ -11,11 +11,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from review.bend import bend_from_pdb                                         # noqa: E402
+from review.bend import bend_from_pdb, n5_link_partners                       # noqa: E402
 from review.environment import environment_from_pdb                           # noqa: E402
 from review.paths import DATA, PDB                                            # noqa: E402
-from review.rules import (FLAVIN_CODES, TITLE_PATTERNS, is_time_resolved,  # noqa: E402
-                          states_from_codes, states_from_title)
+from review.rules import (FLAVIN_CODES, N5_ADDUCTS, TITLE_PATTERNS,        # noqa: E402
+                          is_time_resolved, states_from_codes, states_from_title)
 
 SEARCH = "https://search.rcsb.org/rcsbsearch/v2/query"
 GRAPHQL = "https://data.rcsb.org/graphql"
@@ -191,11 +191,13 @@ def build_deposited_bend(pdb_dir=PDB, out=DATA / "flavin_bend_deposited_rebuilt.
     if download:
         print(f"  have {download_structures(ids, pdb_dir)} of {len(ids)} structure files")
     reference = corpus().set_index("pdb_id")
-    rows = []
+    rows, adducts = [], []
     for i, pdb_id in enumerate(ids, 1):
         path = Path(pdb_dir) / f"{pdb_id}.pdb"
         if not path.exists():
             continue
+        if n5_link_partners(path):
+            adducts.append(pdb_id)
         angle = bend_from_pdb(path)
         if angle is None:
             continue
@@ -209,6 +211,9 @@ def build_deposited_bend(pdb_dir=PDB, out=DATA / "flavin_bend_deposited_rebuilt.
     table = pd.DataFrame(rows)
     table.to_csv(out, index=False)
     print(f"  wrote {out}  ({len(table)} rows)")
+    listed = "as listed" if sorted(adducts) == sorted(N5_ADDUCTS) else "NOT as listed"
+    print(f"  entries with a LINK record at flavin N5: {', '.join(adducts)}"
+          f"  ({listed} in review/rules.py)")
     return table
 
 
